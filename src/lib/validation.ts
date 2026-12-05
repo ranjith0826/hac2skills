@@ -107,7 +107,7 @@ function cleanTextField(value: unknown, maxLength: number): string | null {
 
 function validateEvidenceItem(
   rawItem: unknown,
-  originalMessage: string
+  originalMessage: string | null
 ): EvidenceItem | null {
   if (!rawItem || typeof rawItem !== "object" || Array.isArray(rawItem)) {
     return null;
@@ -122,8 +122,8 @@ function validateEvidenceItem(
     return null;
   }
 
-  // Exact substring verification against the original input message.
-  if (!originalMessage.includes(quote)) {
+  // Exact substring verification against the original input message when checking text.
+  if (originalMessage !== null && !originalMessage.includes(quote)) {
     return null;
   }
 
@@ -144,7 +144,7 @@ function validateEvidenceItem(
 
 export function validateAnalysisOutput(
   candidate: unknown,
-  originalMessage: string
+  originalMessage: string | null
 ): CoreAnalysisOutput | null {
   if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) {
     return null;
@@ -202,7 +202,7 @@ function extractJsonObjectText(rawText: string): string {
 
 export function parseAndValidateModelOutput(
   rawText: string,
-  originalMessage: string
+  originalMessage: string | null
 ): CoreAnalysisOutput | null {
   if (typeof rawText !== "string" || !rawText.trim()) {
     return null;

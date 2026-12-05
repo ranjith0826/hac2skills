@@ -38,6 +38,7 @@ interface RulePattern {
     | "otp_pin_password_cvv"
     | "money_transfer"
     | "remote_access"
+    | "call_coercion"
     | "unverified_link"
     | "unverified_callback"
     | "vague_or_deadline";
@@ -78,9 +79,17 @@ const HIGH_RISK_PATTERNS: RulePattern[] = [
     id: "pay-verification-fee",
     category: "money_transfer",
     regex:
-      /\b(?:pay|transfer|send)\s+(?:a\s+)?(?:kyc|verification|activation|penalty|processing)\s+(?:fee|charge|amount|deposit)\b/i,
+      /\b(?:pay|transfer|send|move)\s+(?:your\s+funds\s+|money\s+|(?:rs\.?|inr|₹)?\s*\d[\d,]*\s+)?(?:to\s+(?:a\s+)?(?:safe|escrow|rbi|police|court|reserve|verification|government|govt)(?:\s+\w+)?\s+account|(?:a\s+)?(?:kyc|verification|activation|penalty|processing)\s+(?:fee|charge|amount|deposit))\b/i,
     explanation:
-      "Legitimate banks do not ask you to transfer a verification fee by message to keep an account active.",
+      "Legitimate banks, police, and regulators never ask you to transfer money to a 'safe' or verification account.",
+  },
+  {
+    id: "digital-arrest-transfer",
+    category: "money_transfer",
+    regex:
+      /\b(?:transfer|pay|send)\s+(?:now|immediately)\b(?=.*\b(?:compromised|arrest|warrant|frozen|police|cbi|justice|custody)\b)/i,
+    explanation:
+      "Scammers on fake authority calls create panic to force an immediate money transfer.",
   },
   {
     id: "remote-access-app",
@@ -115,6 +124,14 @@ const CAUTION_PATTERNS: RulePattern[] = [
       /\b(?:call\s+me\s+back|call\s+back|call\s+(?:us|now|immediately|this\s+number|on)|dial\s+(?:now|this)|whatsapp\s+(?:us|me)|reply\s+["']?yes["']?|kindly\s+respond|contact\s+(?:our\s+|me\s+)?(?:support|customer)?\s*(?:desk|team|care)?)\b/i,
     explanation:
       "The message pushes you to call back or reply without proving who is reaching out.",
+  },
+  {
+    id: "call-coercion-isolation",
+    category: "call_coercion",
+    regex:
+      /\b(?:do\s+not\s+disconnect|don't\s+disconnect|stay\s+on\s+(?:the\s+)?(?:camera|video\s+call|line)|digital\s+arrest|keep\s+(?:this|it)\s+(?:strictly\s+)?(?:confidential|secret)|(?:federal\s+dept|federal\s+department|cbi|cyber\s*crime|narcotics|enforcement\s+directorate)\s+(?:of\s+justice|officer|calling))\b/i,
+    explanation:
+      "Pressuring you to stay on camera, not disconnect, or keep a call secret is a hallmark of fake-authority and digital-arrest scams.",
   },
   {
     id: "vague-account-issue",
@@ -290,6 +307,28 @@ export function analyzeWithRules(
   const hasUnverifiedCallback = cautionHits.some(
     (hit) => hit.pattern.category === "unverified_callback"
   );
+  const hasCallCoercion = cautionHits.some(
+    (hit) => hit.pattern.category === "call_coercion"
+  );
+
+  if (hasCallCoercion) {
+    const evidence: EvidenceItem[] = cautionHits.slice(0, 3).map((hit) => ({
+      quote: hit.quote,
+      explanation: hit.pattern.explanation,
+    }));
+
+    return buildValidatedOutput(
+      {
+        risk_band: "Use caution",
+        immediate_action:
+          "Hang up or end the video call now. Real police, CBI, and banks never hold 'digital arrest' calls or force you to stay on camera.",
+        evidence,
+        limitation: DEFAULT_LIMITATION,
+      },
+      originalMessage,
+      analysisPath
+    );
+  }
 
   if (hasUnverifiedLink || hasUnverifiedCallback) {
     const evidence: EvidenceItem[] = cautionHits.slice(0, 3).map((hit) => ({

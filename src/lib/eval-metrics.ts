@@ -34,7 +34,7 @@ export const MEASURED_BENCHMARK = {
   totalCases: EVALUATION_DATASET.length,
   devCases: EVALUATION_DATASET.filter((c) => c.split === "dev").length,
   holdoutCases: EVALUATION_DATASET.filter((c) => c.split === "holdout").length,
-  ruleMatched: 34,
+  ruleMatched: 35,
   livePipelineMatched: 36,
   liveDirectAiCount: 32,
   liveFallbackCount: 4,
@@ -42,7 +42,7 @@ export const MEASURED_BENCHMARK = {
     {
       band: "High risk",
       total: 12,
-      ruleCorrect: 11,
+      ruleCorrect: 12,
       livePipelineCorrect: 12,
     },
     {
@@ -59,7 +59,7 @@ export const MEASURED_BENCHMARK = {
     },
   ] satisfies BandBenchmarkStat[],
   ruleConfusionMatrix: [
-    [11, 0, 1],
+    [12, 0, 0],
     [0, 11, 1],
     [0, 0, 12],
   ] as const,

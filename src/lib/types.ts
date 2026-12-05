@@ -63,4 +63,11 @@ export const PRACTICE_EXAMPLES: readonly PracticeExample[] = [
     message:
       "Your KYC update is pending. Kindly respond or contact our support desk soon.",
   },
+  {
+    id: "fake-police-call",
+    label: "Fake police / digital arrest call",
+    description: "Call or video call threatening arrest unless you stay on line",
+    message:
+      "This is the Federal Department of Justice. Your accounts are compromised. Do not disconnect, stay on camera, and transfer Rs 25000 to a safe verification account now.",
+  },
 ] as const;

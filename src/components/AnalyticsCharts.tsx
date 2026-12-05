@@ -35,6 +35,7 @@ export function AnalyticsCharts({
       aria-labelledby="charts-section-heading"
     >
       <div className="charts-header">
+        <span className="section-eyebrow">Transparency &amp; Test Metrics</span>
         <h2 id="charts-section-heading" className="charts-heading">
           Check breakdown &amp; test graphs
         </h2>
@@ -302,7 +303,7 @@ export function AnalyticsCharts({
                 aria-pressed={matrixMode === "rule"}
                 onClick={() => setMatrixMode("rule")}
               >
-                Rules (34/36)
+                Rules (35/36)
               </button>
             </div>
           </div>
@@ -310,7 +311,7 @@ export function AnalyticsCharts({
           <p className="chart-desc">
             {matrixMode === "live"
               ? "Combined live Gemini + validated rule fallback across all 36 cases (0 missed High risk, 0 benign false alarms)."
-              : "Offline rule-only path: 24/24 dev, 10/12 unseen holdout (misses 1 fee-transfer phrasing and 1 vague deadline phrasing)."}
+              : "Offline rule-only path: 24/24 dev, 11/12 unseen holdout (0 missed High risk; 1 vague deadline phrasing missed)."}
           </p>
 
           <div className="matrix-table-wrap">
